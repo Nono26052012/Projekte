@@ -60,6 +60,8 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
+/* Auf GitHub Pages liegen App und Daten im selben Ordner; auf pruefungen9d.web.app werden sie von GitHub geholt – so ist auch diese Adresse immer aktuell */
+const BASE = /github\.io$/.test(location.hostname) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? '' : 'https://nono26052012.github.io/Projekte/9d/';
 const $ = (id) => document.getElementById(id);
 const say = (t) => { $('msg').textContent = t; };
 const showErr = (t) => { $('err').textContent = t || ''; };
@@ -137,7 +139,7 @@ async function readData() {
   }
   const b64 = (t) => Uint8Array.from(atob(String(t).trim()), (c) => c.charCodeAt(0));
   const priv = await crypto.subtle.importKey('pkcs8', b64(s.val()), { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['decrypt']);
-  const res = await fetch('daten.enc', { cache: 'no-cache' });
+  const res = await fetch(BASE + 'daten.enc', { cache: 'no-cache' });
   if (!res.ok) throw Object.assign(new Error('daten.enc fehlt'), { code: 'no-data' });
   const buf = b64(await res.text()), n = (buf[0] << 8) | buf[1];
   const aesRaw = await crypto.subtle.decrypt({ name: 'RSA-OAEP' }, priv, buf.slice(2, 2 + n));
@@ -156,8 +158,9 @@ async function start(user) {
   }
   try { await set(ref(db, 'profiles/u_' + UID), { name: user.displayName || '', avatarUrl: user.photoURL || '' }); } catch (e) {}
   say('Die App wird geladen …');
-  const res = await fetch('app.html', { cache: 'no-cache' });
+  const res = await fetch(BASE + 'app.html', { cache: 'no-cache' });
   let html = await res.text();
+  if (BASE) html = html.replace(/<head>/i, '<head><base href="' + BASE + '">');
   html = html.replace('__APPDATA__', () => String(data).replace(/<\/(script)/gi, '<\\/$1'));
   document.open(); document.write(html); document.close();
 }
