@@ -131,10 +131,11 @@ window.webLogout = async () => { await signOut(auth); location.reload(); };
 /* ---------- Anmelden, Klassencode, App laden ---------- */
 /* Die App-Daten liegen verschlüsselt neben der Seite (daten.enc); den Schlüssel bekommen nur Mitglieder der Klasse aus der Datenbank */
 async function readData() {
-  const s = await get(ref(db, 'klasse/key'));
+  let s = await get(ref(db, 'klasse/key'));
+  if (!s.exists()) s = await get(ref(db, 'klasse/appdata/key'));   /* falls der Schlüssel eine Ebene tiefer importiert wurde */
   if (!s.exists()) {
     const old = await get(ref(db, 'klasse/appdata'));   /* alte Variante: Daten direkt in der Datenbank */
-    if (old.exists()) return old.val();
+    if (old.exists() && typeof old.val() === 'string') return old.val();
     throw Object.assign(new Error('keine Daten'), { code: 'no-data' });
   }
   const b64 = (t) => Uint8Array.from(atob(String(t).trim()), (c) => c.charCodeAt(0));
