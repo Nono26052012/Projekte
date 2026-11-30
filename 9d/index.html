@@ -127,10 +127,21 @@ window.claude = {
 window.webLogout = async () => { await signOut(auth); location.reload(); };
 
 /* ---------- Anmelden, Klassencode, App laden ---------- */
+/* Die App-Daten liegen verschlüsselt neben der Seite (daten.enc); den Schlüssel bekommen nur Mitglieder der Klasse aus der Datenbank */
 async function readData() {
-  const s = await get(ref(db, 'klasse/appdata'));
-  if (!s.exists()) throw Object.assign(new Error('keine Daten'), { code: 'no-data' });
-  return s.val();
+  const s = await get(ref(db, 'klasse/key'));
+  if (!s.exists()) {
+    const old = await get(ref(db, 'klasse/appdata'));   /* alte Variante: Daten direkt in der Datenbank */
+    if (old.exists()) return old.val();
+    throw Object.assign(new Error('keine Daten'), { code: 'no-data' });
+  }
+  const raw = Uint8Array.from(atob(s.val()), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+  const res = await fetch('daten.enc', { cache: 'no-cache' });
+  if (!res.ok) throw Object.assign(new Error('daten.enc fehlt'), { code: 'no-data' });
+  const buf = Uint8Array.from(atob((await res.text()).trim()), (c) => c.charCodeAt(0));
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12));
+  return new TextDecoder().decode(plain);
 }
 async function start(user) {
   UID = user.uid; showErr('');
