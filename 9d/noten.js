@@ -20,10 +20,18 @@ function defaults(){
   return {hw:2,subjects:names.map(function(n){return {n:n,haupt:saNum(n)>0,ratio:'auto',g:[]};})};
 }
 if(!D||!D.subjects)D=defaults();
+/* Religion/Ethik immer passend zur Auswahl in der Einrichtung: falsches Fach ohne Noten wird ersetzt, mit Noten bleibt es stehen */
+function fixRel(){try{var pr=JSON.parse(localStorage.getItem('klasse-prefs')||'null');if(!pr||!pr.rel||!D||!D.subjects)return;
+  var want=pr.rel==='rk'?'Kath. Religionslehre':pr.rel==='ev'?'Ev. Religionslehre':'Ethik',isRel=function(n){return /relig|ethik|^rel$/i.test(n);};
+  if(D.subjects.some(function(s){return s.n===want;}))return;
+  var ix=-1;for(var i=D.subjects.length-1;i>=0;i--){var s=D.subjects[i];if(isRel(s.n)&&!(s.g&&s.g.length)){ix=i;D.subjects.splice(i,1);}}
+  var ns={n:want,haupt:false,ratio:'auto',g:[]};if(ix>=0)D.subjects.splice(Math.min(ix,D.subjects.length),0,ns);else D.subjects.push(ns);
+  try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}}catch(e){}}
+fixRel();
 var openIx=-1,draft={t:'gross',w:1};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}}
 /* immer den neuesten Stand nehmen (das Konto-Abgleichen kann Noten von anderen Geräten ergänzt haben) */
-function reload(){try{var x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.subjects)D=x;}catch(e){}}
+function reload(){try{var x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.subjects)D=x;}catch(e){}fixRel();}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function f2(x){return x==null?'–':x.toFixed(2).replace('.',',');}
 function mean(a){var s=0,w=0;a.forEach(function(g){s+=+g.v;w++;});return w?s/w:null;} /* jede Note zählt 1× */
