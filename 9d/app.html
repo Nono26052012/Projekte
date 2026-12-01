@@ -1250,7 +1250,7 @@ function ttGrid(compact) {
     g += '<div class="tl' + (emr ? ' emr' : '') + '"><b>' + (r + 1) + '</b>' + (compact ? (emr ? '' : p[0]) : p[0] + '<br>' + p[1]) + '</div>';
     for (let d = 1; d <= 5; d++) {
       const k = TT_HIDE[d + '-' + r] ? null : (tt.days[d] || [])[r], n = k ? nm(k) : '';
-      g += '<div class="tc' + (td === d ? ' today' : '') + (k ? '' : ' em') + (emr ? ' emr' : '') + '"' + (k ? ' data-tsub="' + esc(n) + '" data-tday="' + d + '" data-tk="' + esc(k) + '" role="button" tabindex="0" title="' + esc(n) + '"' : '') + '>' + (k ? esc(compact ? (TT_SHORT[n] || (n.length > 9 ? n.slice(0, 7) + '.' : n)) : n) : '') + '</div>';
+      g += '<div class="tc' + (td === d ? ' today' : '') + (k ? '' : ' em') + (emr ? ' emr' : '') + '"' + (k ? ' data-tsub="' + esc(n) + '" data-tday="' + d + '" data-tr="' + r + '" data-tk="' + esc(k) + '" role="button" tabindex="0" title="' + esc(n) + '"' : '') + '>' + (k ? esc(compact ? (TT_SHORT[n] || (n.length > 9 ? n.slice(0, 7) + '.' : n)) : n) : '') + '</div>';
     }
   });
   if (compact) return '<div class="tt tt-c">' + g + '</div>';
@@ -3692,7 +3692,7 @@ new MutationObserver(function(ms){for(var i=0;i<ms.length;i++)if(ms[i].addedNode
 </script>
 
 
-<script src="schach.js"></script>
+<script src="schach.js"></script><script src="vertretung.js"></script>
 
 
 </body></html>
